@@ -1,0 +1,51 @@
+.jdx-cv-original-select,.jdx-cv-gallery[hidden],.jdx-cv-draft-box[hidden]{display:none!important}
+.jdx-cv-gallery{grid-column:1/-1;min-width:0;margin:6px 0 16px;padding:12px;border:1px solid #c9d6e6;border-radius:12px}
+.jdx-cv-gallery legend{font-weight:750;padding:0 6px}
+.jdx-cv-gallery-note{margin:0 0 12px;color:#42516a}
+.jdx-cv-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+#coach .jdx-cv-card{display:flex;flex-direction:column;text-align:left;gap:4px;padding:7px;min-width:0;background:#f4f7fc;color:#12213a;border:2px solid #c9d5e6;border-radius:10px;font-size:.83rem}
+#coach .jdx-cv-card[aria-pressed=true]{border-color:#0e59a7;background:#e6f1ff;box-shadow:0 0 0 1px #0e59a7}
+#coach .jdx-cv-card:focus-visible{outline:3px solid #07183d;outline-offset:2px}
+.jdx-cv-card-detail{font-size:.77rem;line-height:1.2;font-weight:400;overflow-wrap:anywhere}
+.jdx-cv-thumbnail{display:block;width:100%;aspect-ratio:3/4;overflow:hidden;border:1px solid #b2c0d0;background:#fff;container-type:inline-size}
+.jdx-cv-preview{margin:16px auto 0;max-width:670px}
+.jdx-cv-preview-title{font-weight:700;margin:0 0 6px}
+.jdx-cv-sheet,.jdx-cv-sheet#coachdoc{--accent:#163e73;color:#142031;background:#fff;border:1px solid #c7d2df;padding:clamp(12px,4vw,36px);font:1rem/1.45 Arial,sans-serif;overflow-wrap:anywhere;box-shadow:none}
+.jdx-cv-sheet .jdx-cv-head{display:flex;align-items:flex-start;justify-content:space-between;gap:1em;padding:0 0 .85em;margin:0 0 1em;border-bottom:1px solid #c0cbda}
+.jdx-cv-sheet .jdx-cv-name{font-size:2em;line-height:1.05;font-weight:750;margin:0;color:inherit}
+.jdx-cv-sheet .jdx-cv-role{margin:.35em 0 0;font-weight:700;color:inherit}
+.jdx-cv-sheet .jdx-cv-contact{margin:.3em 0 0;font-size:.9em;color:inherit;white-space:pre-wrap}
+.jdx-cv-sheet .jdx-cv-photo{width:5.5em;height:5.5em;object-fit:cover;border-radius:50%;flex:none}
+.jdx-cv-sheet .jdx-cv-part{min-width:0;margin:0 0 .85em}
+.jdx-cv-sheet .jdx-cv-heading{font-size:1.05em;line-height:1.2;font-weight:750;margin:0 0 .25em;color:var(--accent)}
+.jdx-cv-sheet .jdx-cv-copy{margin:0;color:inherit;white-space:pre-wrap}
+.jdx-cv-modern .jdx-cv-head{background:#173e70;color:#fff;padding:.85em;border:0}
+.jdx-cv-classic{font-family:Georgia,serif!important;--accent:#312832!important}
+.jdx-cv-classic .jdx-cv-head{border-bottom:3px double #625767;justify-content:center;text-align:center}
+.jdx-cv-classic .jdx-cv-heading{letter-spacing:.04em}
+.jdx-cv-simple{--accent:#111!important;color:#111!important}
+.jdx-cv-simple .jdx-cv-head{border-bottom:1px solid #111}
+.jdx-cv-creative{--accent:#115943!important}
+.jdx-cv-creative .jdx-cv-head{border-bottom:3px solid #115943}
+.jdx-cv-creative .jdx-cv-body{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:0 .7em;align-items:start}
+.jdx-cv-creative .jdx-cv-part-skills{grid-column:2;grid-row:1 / span 3;background:#e3f2e7;border-left:3px solid #43866c;padding:.6em}
+.jdx-cv-creative .jdx-cv-part:not(.jdx-cv-part-skills){grid-column:1}
+.jdx-cv-starter{--accent:#533991!important}
+.jdx-cv-starter .jdx-cv-head{padding-bottom:.65em;border-bottom:4px solid #7864a2}
+.jdx-cv-starter .jdx-cv-part-edu{border:1px solid #bba8da;background:#f0eafa;padding:.5em}
+.jdx-cv-career{--accent:#714318!important}
+.jdx-cv-career .jdx-cv-head{border:0;border-left:5px solid #a3652d;padding-left:.6em}
+.jdx-cv-career .jdx-cv-part-goal,.jdx-cv-career .jdx-cv-part-skills{border-left:2px solid #a3652d;padding-left:.6em}
+.jdx-cv-career .jdx-cv-part-goal{padding-top:.4em;padding-bottom:.4em;background:#faf0e5}
+.jdx-cv-thumbnail .jdx-cv-mini-sheet{width:100%;padding:5cqw;border:0;font-size:5.5cqw;line-height:1.25}
+.jdx-cv-draft-box{grid-column:1/-1}
+.jdx-cv-draft-actions{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+#coach .jdx-cv-draft-actions button{background:#e7edf7;color:#14243d}
+.jdx-cv-draft-status{margin:0}
+@media(max-width:850px){.jdx-cv-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:460px){.jdx-cv-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.jdx-cv-preview .jdx-cv-sheet,.jdx-cv-sheet#coachdoc{font-size:.84rem}}
+@media print{
+  #coachdoc.jdx-cv-sheet{padding:9mm;font-size:10.5pt;box-shadow:none;border:0;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+  #coachdoc .jdx-cv-heading{break-after:avoid}
+  #coachdoc .jdx-cv-head{break-inside:avoid}
+}
