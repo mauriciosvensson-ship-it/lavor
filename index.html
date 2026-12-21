@@ -492,4 +492,29 @@ function updatePlacement(){
 }
 window.addEventListener('hashchange',updatePlacement);window.addEventListener('popstate',updatePlacement);
 document.addEventListener('click',ev=>{if(ev.target.closest('a[href="#annonsera"]'))queueMicrotask(updatePlacement)});
-updatePlacement();})();</script></html>
+updatePlacement();})();</script><style id="jd-mobile-layout-v2">
+@media(max-width:720px){
+  header{position:relative;min-height:64px;gap:8px;padding-block:9px}
+  header .brand{gap:6px;min-width:0}
+  header .actions{position:static;flex:0 0 auto;gap:5px}
+  #authnav,#menu summary{display:flex;align-items:center;justify-content:center;min-height:44px;padding:7px 10px}
+  #menu summary{border:1px solid #d5e0ee;color:#102644;background:#f4f8fc}
+  #menu > div{inset-inline:5%;top:calc(100% - 3px);width:auto;max-height:70dvh;max-height:min(65dvh,520px);padding:7px}
+  #menu[open] > div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px}
+  #menu a{display:flex;align-items:center;min-height:44px;padding:7px 8px;line-height:1.28;overflow-wrap:anywhere}
+  .hero{padding-block:21px 17px}
+  .hero .land{right:0;top:10px;width:min(34%,165px);opacity:.28;pointer-events:none}
+  .intro h1{max-width:15ch;font-size:clamp(29px,8vw,42px)}
+  .intro p:first-child{margin-bottom:8px;font-size:12px}
+  .intro p:last-child{width:auto;max-width:34ch;margin:9px 0 16px}
+  #search{grid-template-columns:minmax(0,1fr);gap:8px}
+  #search > *{min-width:0}
+  #search .primary{min-height:48px;width:100%}
+  #search .search-tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 8px}
+  #search .search-tools > *{min-height:44px;min-width:0;justify-self:stretch}
+  #search .search-tools a{display:flex;align-items:center;grid-column:auto}
+  #search .place-suggestions{max-height:min(40dvh,230px)}
+  #juridik summary{min-height:44px;white-space:normal;overflow-wrap:anywhere;line-height:1.35}
+  #bostadssidan-tips .primary{display:inline-flex;align-items:center;justify-content:center;min-height:44px;height:auto;max-width:100%;text-align:center;white-space:normal}
+}
+</style></html>
