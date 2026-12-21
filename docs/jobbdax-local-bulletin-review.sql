@@ -3,7 +3,7 @@ begin;
 create table public.jobbdax_services (
  id uuid primary key default gen_random_uuid(),
  owner_id uuid not null references auth.users(id) on delete cascade,
- kind text not null check (kind in ('offer','job','tips')),
+ kind text not null check (kind in ('offer','job','tips','need')),
  title text not null check (char_length(btrim(title)) between 3 and 70),
  city text not null check (char_length(btrim(city)) between 2 and 80),
  description text not null check (char_length(btrim(description)) between 15 and 900),
