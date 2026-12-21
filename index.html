@@ -517,7 +517,7 @@ function updatePlacement(){
  title.textContent=spot[0];desc.textContent=spot[1];
  for(const l of links){if(l.dataset.jdAd===key)l.setAttribute('aria-current','location');else l.removeAttribute('aria-current')}
  const subject='Annonsförfrågan – '+(key?spot[0]:'JOBBDAX');
- const body=['Hej JOBBDAX!','','Jag vill gärna veta pris och tillgänglighet för en annons.','Placering: '+(key?spot[0]:''),'Företag: ','Ort eller område: ','Önskad period: ','','Vänliga hälsningar'].join('\n');
+ const body=['Hej JOBBDAX!','','Vi vill gärna få en offert för en bannerannons.','Företag: ','Placering: '+(key?spot[0]:''),'Ort eller område: ','Önskat startdatum och antal dagar: ','Vad vi vill annonsera: ','Webbadress som bannern ska länka till: ','','Vänliga hälsningar'].join('\n');
  email.href='mailto:jobbdax@outlook.com?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body);
 }
 window.addEventListener('hashchange',updatePlacement);window.addEventListener('popstate',updatePlacement);
