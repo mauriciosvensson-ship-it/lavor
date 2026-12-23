@@ -299,6 +299,23 @@ function directMatches(q,places,today=new Date().toLocaleDateString('sv-SE',{tim
  if(places.length&&!places.some(p=>{const area=jdAreas.get(p);return area&&placeKey(area.municipality)===placeKey(j.workplace_address.municipality)&&(!area.town||placeKey(area.town)===placeKey(j.workplace_address.city||''))}))return false;
  const words=placeKey([j.headline,j.employer.name,j.workplace_address.municipality,j.description.text,j.tags,j.employment_type?.label||''].join(' '));return groups.some(g=>g.every(t=>words.includes(t)));});
 }
+// Explicit, source-verified equivalents; never infer duplicate identity from similar titles.
+const jdKnownPlatsbankenIds=Object.freeze({
+"31883839":"direct:umu-982123",
+"31838132":"direct:saffle-998982",
+"31838377":"direct:saffle-1000743",
+"31811051":"direct:trafikverket-182026313",
+"31821264":"direct:trafikverket-182026309"
+});
+function jdKnownDirectAliases(batches,direct){
+ const activeIds=new Set(direct.map(j=>j.id));
+ return batches.map(batch=>batch.filter(hit=>{
+  let url;try{url=new URL(hit.job.webpage_url)}catch{return true}
+  if(url.hostname!=='arbetsformedlingen.se'&&url.hostname!=='www.arbetsformedlingen.se')return true;
+  const match=url.pathname.match(/^\/platsbanken\/annonser\/(\d+)\/?$/i);
+  return !match||!activeIds.has(jdKnownPlatsbankenIds[match[1]]);
+ }));
+}
 function searchPlans(places,municipalOnly){
  const providers=municipalOnly?[0]:[0,1];
  return (places.length?places:['']).flatMap(place=>providers.map(provider=>({place,provider})));
@@ -350,7 +367,7 @@ async function load(append=false){
    return [{key:u.href,job:{...j,workplace_address:address,id:names[provider]+':'+(j.id||u.href),webpage_url:url,source:names[provider]+(provider===1?' · '+u.hostname:'')}}];
   });
  });
- if(!municipalOnly&&!directSeen){directSeen=true;const direct=directMatches(q,places).map(job=>({key:job.webpage_url,job}));batches.unshift(direct);}
+ if(!municipalOnly){const direct=directMatches(q,places);const filtered=jdKnownDirectAliases(batches,direct);batches.splice(0,batches.length,...filtered);if(!directSeen){directSeen=true;batches.unshift(direct.map(job=>({key:job.webpage_url,job})));}}
  // Mix the independent city batches on every page; upstream otherwise groups combined queries by city.
  for(let row=0;row<Math.max(0,...batches.map(batch=>batch.length));row++){
   for(const batch of batches){
