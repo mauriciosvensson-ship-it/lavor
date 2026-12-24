@@ -146,18 +146,18 @@ begin
  else raise exception 'Ogiltig granskningsåtgärd';end if;
  update jd_forum_private.reports set handled_at=now() where post_id=p_id and handled_at is null;
 end $$;
-create function public.jd_forum_block_list() returns jsonb language plpgsql security definer set search_path='' as $
+create function public.jd_forum_block_list() returns jsonb language plpgsql security definer set search_path='' as $$
 declare u uuid:=jd_forum_private.member();out_list jsonb;
 begin
  select coalesce(jsonb_agg(m.alias order by m.alias),'[]'::jsonb) into out_list from jd_forum_private.blocks b join jd_forum_private.members m on m.user_id=b.blocked_id where b.user_id=u;
  return out_list;
-end $;
-create function public.jd_forum_unblock(p_alias text) returns void language plpgsql security definer set search_path='' as $
+end $$;
+create function public.jd_forum_unblock(p_alias text) returns void language plpgsql security definer set search_path='' as $$
 declare u uuid:=jd_forum_private.member();
 begin
  perform jd_forum_private.rate(u);
  delete from jd_forum_private.blocks b using jd_forum_private.members m where b.user_id=u and b.blocked_id=m.user_id and m.alias=p_alias;
-end $;
+end $$;
 revoke all on all functions in schema jd_forum_private from public,anon,authenticated;
 revoke all on function public.jd_forum_create(text,text,boolean,uuid),public.jd_forum_share(uuid),public.jd_forum_delete(uuid),public.jd_forum_read(text,uuid,timestamptz),public.jd_forum_report(uuid,text),public.jd_forum_block(uuid),public.jd_forum_moderate(uuid,text),public.jd_forum_block_list(),public.jd_forum_unblock(text) from public,anon,authenticated;
 grant execute on function public.jd_forum_create(text,text,boolean,uuid),public.jd_forum_share(uuid),public.jd_forum_delete(uuid),public.jd_forum_read(text,uuid,timestamptz),public.jd_forum_report(uuid,text),public.jd_forum_block(uuid),public.jd_forum_moderate(uuid,text),public.jd_forum_block_list(),public.jd_forum_unblock(text) to authenticated;
