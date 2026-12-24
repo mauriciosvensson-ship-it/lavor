@@ -502,7 +502,7 @@ const jdVerifiedPlaceOverrides=Object.freeze({
 });
 function jdVerifiedPlaceOverride(j,provider,today=new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Stockholm'})){
  if(provider!==0&&provider!==1)return null;
- let url;try{url=new URL(j.webpage_url||j.url||j.source_url||j.original_url||'')}catch{return null;}
+ let url;try{url=new URL(j.webpage_url||j.url||j.source_url||j.original_url||j.source_links?.find(l=>typeof l?.url==='string'&&l.url.startsWith('https://'))?.url||'')}catch{return null;}
  if(url.protocol!=='https:'||!['arbetsformedlingen.se','www.arbetsformedlingen.se'].includes(url.hostname))return null;
  const match=url.pathname.match(/^\/platsbanken\/annonser\/(\d+)\/?$/i);
  if(!match||!Object.hasOwn(jdVerifiedPlaceOverrides,match[1]))return null;
