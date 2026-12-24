@@ -492,6 +492,31 @@ function jdKnownDirectAliases(batches,direct){
   return !match||!activeIds.has(jdKnownPlatsbankenIds[match[1]]);
  }));
 }
+// Narrow exact-ID location corrections from individually verified current originals.
+// No guessed equivalences or address corrections when the original is stale.
+const jdVerifiedPlaceOverrides=Object.freeze({
+ "31896763":"direct:ikea-380417", // original explicitly primary Luleå; Haparanda is market area
+ "31870927":"direct:are-1004248", // original school's location is Kall
+ "31801542":"direct:boss-8792111", // original production site is Blyberg
+ "31880558":"direct:skogsstyrelsen-1004791" // selectable site; no single confirmed city
+});
+function jdVerifiedPlaceOverride(j,provider,today=new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Stockholm'})){
+ if(provider!==0&&provider!==1)return null;
+ let url;try{url=new URL(j.webpage_url||j.url||j.source_url||j.original_url||'')}catch{return null;}
+ if(url.protocol!=='https:'||!['arbetsformedlingen.se','www.arbetsformedlingen.se'].includes(url.hostname))return null;
+ const match=url.pathname.match(/^\/platsbanken\/annonser\/(\d+)\/?$/i);
+ if(!match||!Object.hasOwn(jdVerifiedPlaceOverrides,match[1]))return null;
+ if(provider===0&&String(j.id)!==match[1])return null;
+ const d=jdDirectJobs.find(d=>d.id===jdVerifiedPlaceOverrides[match[1]]&&jdDirectIsCurrent(d,today));
+ return d?d.workplace_address:null;
+}
+function jdAddressForSearch(j,provider,place,today){
+ const verified=jdVerifiedPlaceOverride(j,provider,today);
+ const addresses=verified?[verified]:(j.workplace_addresses||[j.workplace_address].filter(Boolean));
+ if(!place)return addresses[0];
+ const area=jdAreas.get(place);if(!area)return undefined;
+ return addresses.find(a=>typeof a?.municipality==='string'&&placeKey(a.municipality)===placeKey(area.municipality)&&(!verified||!area.town||placeKey(area.town)===placeKey(a.city||'')));
+}
 function searchPlans(places,municipalOnly){
  const providers=municipalOnly?[0]:[0,1];
  return (places.length?places:['']).flatMap(place=>providers.map(provider=>({place,provider})));
@@ -532,8 +557,7 @@ async function load(append=false){
   const d=res.value,hits=d.hits||[];
   cursors[index]+=hits.length;done[index]=hits.length<limit||cursors[index]>=(d.total?.value??Infinity);
   return hits.flatMap(j=>{
-   const addresses=j.workplace_addresses||[j.workplace_address].filter(Boolean);
-   const address=place?addresses.find(a=>typeof a?.municipality==='string'&&placeKey(a.municipality)===placeKey(jdAreas.get(place).municipality)):addresses[0];
+   const address=jdAddressForSearch(j,provider,place);
    if(place&&!address)return [];
    if(j.application_deadline&&Date.parse(j.application_deadline)<Date.now())return [];
    const url=j.webpage_url||j.url||j.source_url||j.original_url||j.source_links?.find(l=>typeof l?.url==='string'&&l.url.startsWith('https://'))?.url;
