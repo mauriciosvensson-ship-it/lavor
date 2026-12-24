@@ -1,0 +1,1 @@
+export const groups=new Map([["Z6TY_xDf_Yup", "Städare"], ["hmaC_cfi_UKg", "Supporttekniker, IT"], ["BStc_SJh_DKG", "Kockar och kallskänkor"], ["UGgc_Vm9_Bog", "Lokförare"]]);

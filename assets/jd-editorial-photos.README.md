@@ -1,2 +1,0 @@
-# JOBBDAX editorial image provenance
-Both PNG sheets are original AI-generated imagery made specifically for JOBBDAX. Their fictional subjects and settings do not depict actual employers, workplaces, readers or news events. On site: Illustrationsbild / Illustrationsbilder. Nine magazine article topics, ten job categories and reader letter. No third-party photos or logos were intentionally used. Two reusable local assets are used, not external hotlinks.
