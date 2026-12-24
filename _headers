@@ -1,0 +1,4 @@
+/*
+  X-Robots-Tag: noindex, nofollow
+  Cache-Control: private, no-store
+  Content-Security-Policy: default-src 'self'; script-src 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; worker-src 'none'; form-action 'none'; object-src 'none'; frame-src 'self'
