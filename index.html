@@ -215,7 +215,17 @@ let jdDetailId='',jdDetailBack='#jobb',jdDetailSequence=0;
 const jdSafeURL=value=>{try{const u=new URL(value);return u.protocol==='https:'&&!u.username&&!u.password?u.href:''}catch{return ''}};
 const jdText=(v,max=15000)=>typeof v==='string'?v.trim().slice(0,max):'';
 const jdLabel=v=>jdText(typeof v==='string'?v:v?.label,200);
-const jdPlace=j=>jdText(j.workplace_address?.city||j.workplace_address?.municipality,120);
+const jdMunicipalNameKeys=new Map([...municipalityCodes].map(([name,[id]])=>[placeKey(name),id]));
+const jdKnownTownIds=new Map(Object.entries(jdPlaces).map(([name,ids])=>[placeKey(name),ids]));
+function jdDisplayAddress(j){
+ const a=j.workplace_address||{},municipality=placeKey(typeof a.municipality==='string'?a.municipality:''),city=placeKey(typeof a.city==='string'?a.city:''),municipalId=jdMunicipalNameKeys.get(municipality),cityId=jdMunicipalNameKeys.get(city);
+ if(municipalId&&cityId&&municipalId!==cityId&&!(jdKnownTownIds.get(city)||[]).includes(municipalId)){
+  const {city:ignoredCity,coordinates:ignoredCoordinates,street_address:ignoredStreet,postcode:ignoredPostal,...rest}=a;
+  return {...rest,jdLocationConflict:true};
+ }
+ return a;
+}
+const jdPlace=j=>{const a=jdDisplayAddress(j);return jdText(a.city||a.municipality,120)};
 const jdEmployer=j=>jdText(j.employer?.name,200);
 const jdDeadline=j=>{const d=jdText(j.application_deadline,30).slice(0,10);return /^\d{4}-\d{2}-\d{2}$/.test(d)&&Number.isFinite(Date.parse(d))?d:''};
 const jdAdRef=j=>jobKey(j)?'#annons/'+encodeURIComponent(jobKey(j)):'#jobb';
@@ -250,11 +260,11 @@ function jdIllustration(j,large=false){const [theme,label]=jdCategory(j),root=jd
 function jdDetailLink(j,from){const a=jdMake('a',jdText(j.headline,300)||'Jobbannons','jd-card-title');a.href=jdAdRef(j);a.onclick=()=>{jdCacheJob(from===$('saved')&&!j.description?{...j,snapshot:true}:j);jdDetailBack=from===$('saved')||from===$('jd-followed')?'#sparade':'#jobb'};return a}
 function jdRenderFollowed(state){const root=$('jd-followed');if(!root)return;root.replaceChildren();if(!state.follow.length){root.append(jdMake('p','Inga följda jobb ännu.','muted'));return;}for(const j of state.follow){const row=jdMake('article',null,'jd-follow-row'),h=jdMake('h4');h.append(jdDetailLink(j,root));row.append(h,jdMake('p',[jdEmployer(j),jdPlace(j),jdDeadline(j)&&'Sista ansökningsdag '+jdDeadline(j)].filter(Boolean).join(' · ')),jdBtn('Sluta följa',()=>jdToggleFollow(j)));root.append(row)}}
 $('jd-clear-local').onclick=()=>{if(confirm('Rensa följda och lästa jobb i den här webbläsaren? Dina sparade och sökta jobb påverkas inte.')){jdWriteState({read:[],follow:[]});syncJobSelections()}};
-function jdMapInfo(j){const a=j.workplace_address||{},street=jdText(a.street_address,200),place=jdPlace(j),region=jdText(a.region,100),country=jdText(a.country,100),postal=jdText(a.postcode,30),c=a.coordinates,coords=Array.isArray(c)&&c.length>=2&&typeof c[0]==='number'&&typeof c[1]==='number'&&Math.abs(c[0])<=180&&Math.abs(c[1])<=90&&!(c[0]===0&&c[1]===0);
+function jdMapInfo(j){const a=jdDisplayAddress(j),street=jdText(a.street_address,200),place=jdPlace(j),region=jdText(a.region,100),country=jdText(a.country,100),postal=jdText(a.postcode,30),c=a.coordinates,coords=Array.isArray(c)&&c.length>=2&&typeof c[0]==='number'&&typeof c[1]==='number'&&Math.abs(c[0])<=180&&Math.abs(c[1])<=90&&!(c[0]===0&&c[1]===0);
  if(!street&&!place)return null;
  if(street&&coords){const [lon,lat]=c;return {label:'Arbetsplatsens adress enligt annonsen',location:[street,postal,place].filter(Boolean).join(', '),url:'https://www.openstreetmap.org/?mlat='+lat+'&mlon='+lon+'#map=16/'+lat+'/'+lon}}
  const query=[street,street?postal:'',place,region,country].filter(Boolean).join(', ');
- return {label:street?'Sök adressen enligt annonsen':'Ort enligt annonsen, inte exakt arbetsplats',location:[street,street?postal:'',place,region].filter(Boolean).join(', '),url:'https://www.openstreetmap.org/search?query='+encodeURIComponent(query)}
+ return {label:a.jdLocationConflict?'Kommun enligt annonsen. Adressuppgifterna motsäger varandra – kontrollera originalannonsen.':street?'Sök adressen enligt annonsen':'Ort enligt annonsen, inte exakt arbetsplats',location:[street,street?postal:'',place,region].filter(Boolean).join(', '),url:'https://www.openstreetmap.org/search?query='+encodeURIComponent(query)}
 }
 function jdDescription(j){if(j.direct)return {title:'JOBBDAX sammanfattning',text:jdText(j.description?.text),note:'Läs fullständig annons hos arbetsgivaren.'};if(j.provider==='jobsearch'||jobKey(j).startsWith('Platsbanken:'))return {title:'Om tjänsten',text:jdText(j.description?.text||j.description,100000),note:'Annonstext från Platsbanken / JobSearch (CC0).'};if(j.provider==='jobadlinks'||jobKey(j).startsWith('JobAd Links:'))return {title:'Kort beskrivning',text:jdText(j.description?.text||j.description,4000),note:'Kort annonsutdrag från JobAd Links (CC0). Läs hela annonsen på originalwebbplatsen.'};return {title:'Om tjänsten',text:'',note:'Fullständig information finns i originalannonsen.'}}
 function jdReqList(fields,parent,title){const labels=[['skills','Kompetenser'],['languages','Språk'],['work_experiences','Erfarenhet'],['education','Utbildning'],['education_level','Utbildningsnivå']];const items=[];for(const [field,name] of labels){const vals=Array.isArray(fields?.[field])?fields[field].map(jdLabel).filter(Boolean):[];if(vals.length)items.push(name+': '+vals.join(', '))}if(!items.length)return;const box=jdMake('section',null,'jd-fact-box');box.append(jdMake('h3',title));const ul=jdMake('ul');for(const v of items)ul.append(jdMake('li',v));box.append(ul);parent.append(box)}
