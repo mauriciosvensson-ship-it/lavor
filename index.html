@@ -609,10 +609,10 @@ function jdVerifiedPlaceOverride(j,provider,today=new Date().toLocaleDateString(
 }
 function jdAddressForSearch(j,provider,place,today){
  const verified=jdVerifiedPlaceOverride(j,provider,today);
- const addresses=verified?[verified]:(j.workplace_addresses||[j.workplace_address].filter(Boolean));
+ const addresses=verified?[verified]:(Array.isArray(j.workplace_addresses)&&j.workplace_addresses.length?j.workplace_addresses:[j.workplace_address].filter(Boolean));
  if(!place)return addresses[0];
  const area=jdAreas.get(place);if(!area)return undefined;
- return addresses.find(a=>typeof a?.municipality==='string'&&placeKey(a.municipality)===placeKey(area.municipality)&&(!verified||!area.town||placeKey(area.town)===placeKey(a.city||'')));
+ return addresses.find(a=>typeof a?.municipality==='string'&&placeKey(a.municipality)===placeKey(area.municipality)&&(!area.town||placeKey(area.town)===placeKey(a.city||'')));
 }
 function searchPlans(places,municipalOnly){
  const providers=municipalOnly?[0]:[0,1];
