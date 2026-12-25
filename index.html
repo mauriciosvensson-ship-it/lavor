@@ -698,6 +698,14 @@ function jdVerifiedPlaceOverride(j,provider,today=new Date().toLocaleDateString(
  const d=jdDirectJobs.find(d=>d.id===jdVerifiedPlaceOverrides[match[1]]&&jdDirectIsCurrent(d,today));
  return d?d.workplace_address:null;
 }
+// Exact AF ID with conflicting current source locality; no expiry or replacement city inferred.
+function jdHasDisputedAFPlace(j,provider){
+ if(provider!==0&&provider!==1)return false;
+ let url;try{url=new URL(j.webpage_url||j.url||j.source_url||j.original_url||j.source_links?.find(l=>typeof l?.url==='string'&&l.url.startsWith('https://'))?.url||'')}catch{return false;}
+ if(url.protocol!=='https:'||!['arbetsformedlingen.se','www.arbetsformedlingen.se'].includes(url.hostname))return false;
+ if(!/^\/platsbanken\/annonser\/31881408\/?$/i.test(url.pathname))return false;
+ return provider===1||String(j.id)==='31881408';
+}
 function jdAddressForSearch(j,provider,place,today){
  const verified=jdVerifiedPlaceOverride(j,provider,today);
  const addresses=verified?[verified]:(Array.isArray(j.workplace_addresses)&&j.workplace_addresses.length?j.workplace_addresses:[j.workplace_address].filter(Boolean));
@@ -745,6 +753,7 @@ async function load(append=false){
   const d=res.value,hits=d.hits||[];
   cursors[index]+=hits.length;done[index]=hits.length<limit||cursors[index]>=(d.total?.value??Infinity);
   return hits.flatMap(j=>{
+   if(jdHasDisputedAFPlace(j,provider))return [];
    const address=jdAddressForSearch(j,provider,place);
    if(place&&!address)return [];
    if(j.application_deadline&&Date.parse(j.application_deadline)<Date.now())return [];
