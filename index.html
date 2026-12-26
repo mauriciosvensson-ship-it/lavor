@@ -213,6 +213,7 @@ const jobKey=j=>j?.id==null?'':String(j.id);
 const jdJobCache=new Map(),jdStateMemory=new Map();
 let jdDetailId='',jdDetailBack='#jobb',jdDetailSequence=0;
 const jdSafeURL=value=>{try{const u=new URL(value);return u.protocol==='https:'&&!u.username&&!u.password?u.href:''}catch{return ''}};
+const jdJobSourceURL=j=>j.webpage_url||j.url||j.source_url||j.original_url||j.source_links?.find(l=>typeof l?.url==='string'&&l.url.startsWith('https://'))?.url;
 const jdText=(v,max=15000)=>typeof v==='string'?v.trim().slice(0,max):'';
 const jdLabel=v=>jdText(typeof v==='string'?v:v?.label,200);
 const jdMunicipalNameKeys=new Map([...municipalityCodes].map(([name,[id]])=>[placeKey(name),id]));
@@ -275,7 +276,7 @@ function jdMapInfo(j){const a=jdDisplayAddress(j),street=jdText(a.street_address
  const query=[street,street?postal:'',place,region,country].filter(Boolean).join(', ');
  return {label:a.jdLocationConflict?'Kommun enligt annonsen. Adressuppgifterna motsäger varandra – kontrollera originalannonsen.':street?'Sök adressen enligt annonsen':'Ort enligt annonsen, inte exakt arbetsplats',location:[street,street?postal:'',place,region].filter(Boolean).join(', '),url:'https://www.openstreetmap.org/search?query='+encodeURIComponent(query)}
 }
-function jdDescription(j){if(j.direct)return {title:'JOBBDAX sammanfattning',text:jdText(j.description?.text),note:'Läs fullständig annons hos arbetsgivaren.'};if(j.provider==='jobsearch'||jobKey(j).startsWith('Platsbanken:'))return {title:'Om tjänsten',text:jdText(j.description?.text||j.description,100000),note:'Annonstext från Platsbanken / JobSearch (CC0).'};if(j.provider==='jobadlinks'||jobKey(j).startsWith('JobAd Links:'))return {title:'Kort beskrivning',text:jdText(j.description?.text||j.description,4000),note:'Kort annonsutdrag från JobAd Links (CC0). Läs hela annonsen på originalwebbplatsen.'};return {title:'Om tjänsten',text:'',note:'Fullständig information finns i originalannonsen.'}}
+function jdDescription(j){if(j.direct)return {title:'JOBBDAX sammanfattning',text:jdText(j.description?.text),note:'Läs fullständig annons hos arbetsgivaren.'};if(j.provider==='jobsearch'||jobKey(j).startsWith('Platsbanken:'))return {title:'Om tjänsten',text:jdText(j.description?.text||j.description,100000),note:'Annonstext från Platsbanken / JobSearch (CC0).'};if(j.provider==='jobadlinks'||jobKey(j).startsWith('JobAd Links:'))return {title:'Kort beskrivning',text:jdText(j.description?.text||j.description||j.brief,4000),note:'Kort annonsutdrag från JobAd Links (CC0). Läs hela annonsen på originalwebbplatsen.'};return {title:'Om tjänsten',text:'',note:'Fullständig information finns i originalannonsen.'}}
 function jdReqList(fields,parent,title){const labels=[['skills','Kompetenser'],['languages','Språk'],['work_experiences','Erfarenhet'],['education','Utbildning'],['education_level','Utbildningsnivå']];const items=[];for(const [field,name] of labels){const vals=Array.isArray(fields?.[field])?fields[field].map(jdLabel).filter(Boolean):[];if(vals.length)items.push(name+': '+vals.join(', '))}if(!items.length)return;const box=jdMake('section',null,'jd-fact-box');box.append(jdMake('h3',title));const ul=jdMake('ul');for(const v of items)ul.append(jdMake('li',v));box.append(ul);parent.append(box)}
 function jdDescriptionNodes(text,parent){for(const line of text.split(/\r?\n+/).map(x=>x.trim()).filter(Boolean)){const heading=/^(arbetsuppgifter|kvalifikationer|om oss|om arbetsplatsen|om tjänsten|vad erbjuder vi dig\??|krav|meriterande|din profil|vår kommun)\s*$/i.test(line);parent.append(jdMake(heading?'h3':'p',line))}}
 function jdFact(label,value,dl){if(!value)return;const fact=jdMake('div',null,'jd-job-fact');fact.append(jdMake('dt',label),jdMake('dd',value));dl.append(fact)}
@@ -307,9 +308,30 @@ function jdRenderJobDetail(j){const root=$('jd-detail-content'),id=jobKey(j);roo
 }
 async function jdOpenDetailRoute(key){let id='';try{id=decodeURIComponent(key)}catch{}const seq=++jdDetailSequence;const root=$('jd-detail-content');if(!id||id.length>2048){root.replaceChildren(jdMake('p','Annonsen kunde inte hittas. Sök igen bland lediga jobb.'));return;}
  const cached=jdJobCache.get(id),direct=jdDirectJobs.find(j=>jobKey(j)===id),follow=jdLocalState().follow.find(j=>j.id===id),s=saved.find(j=>jobKey(j)===id);let j=cached&&!cached.snapshot?cached:direct||cached||follow||(s?{...s,snapshot:true}:null);
- if(j&&!(jobKey(j).startsWith('Platsbanken:')&&(!j.description||j.snapshot))){jdRenderJobDetail(j);return}
+ const platsbankenId=/^Platsbanken:(\d+)$/.exec(id)?.[1];
+ const jobAdLinksId=/^JobAd Links:([a-f0-9]{32})$/.exec(id)?.[1];
+ if(j&&!(id.startsWith('Platsbanken:')&&(!j.description||j.snapshot))&&!(jobAdLinksId&&j.snapshot)){jdRenderJobDetail(j);return}
  root.replaceChildren(jdMake('p','Hämtar annonsen…'));
- if(/^Platsbanken:\d+$/.test(id)){try{const rawId=id.split(':')[1],r=await fetch('https://jobsearch.api.jobtechdev.se/ad/'+rawId,{signal:AbortSignal.timeout(10000)});if(r.ok){const ad=await r.json();if(String(ad.id)!==rawId)throw Error('Fel annons');j={...ad,id,source:'Platsbanken',provider:'jobsearch'}}}catch{}}
+ const rawId=platsbankenId||jobAdLinksId;
+ if(rawId){
+  const api=platsbankenId?'https://jobsearch.api.jobtechdev.se':'https://links.api.jobtechdev.se';
+  try{
+   const response=await fetch(api+'/ad/'+rawId,{signal:AbortSignal.timeout(10000)});
+   if(response.ok){
+    const ad=await response.json();
+    if(String(ad.id)===rawId){
+     if(platsbankenId){
+      j={...ad,id,source:'Platsbanken',provider:'jobsearch'};
+     }else{
+      const webpageURL=jdSafeURL(jdJobSourceURL(ad));
+      if(webpageURL){
+       j={...ad,id,workplace_address:jdAddressForSearch(ad,1,''),webpage_url:webpageURL,source:'JobAd Links · '+new URL(webpageURL).hostname,provider:'jobadlinks'};
+      }
+     }
+    }
+   }
+  }catch{}
+ }
  if(seq!==jdDetailSequence||location.hash!=='#annons/'+key)return;
  if(j)jdRenderJobDetail(j);else{jdDetailId='';root.replaceChildren(jdMake('p','Annonsen är inte tillgänglig här. Sök igen eller öppna den från dina sparade eller följda jobb.'))}
 }
@@ -757,7 +779,7 @@ async function load(append=false){
    const address=jdAddressForSearch(j,provider,place);
    if(place&&!address)return [];
    if(j.application_deadline&&Date.parse(j.application_deadline)<Date.now())return [];
-   const url=j.webpage_url||j.url||j.source_url||j.original_url||j.source_links?.find(l=>typeof l?.url==='string'&&l.url.startsWith('https://'))?.url;
+   const url=jdJobSourceURL(j);
    if(typeof url!=='string'||!/^https:\/\//.test(url))return [];
    let u;try{u=new URL(url)}catch{return []}
    u.hash='';for(const k of [...u.searchParams.keys()])if(k.startsWith('utm_'))u.searchParams.delete(k);
