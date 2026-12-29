@@ -1455,6 +1455,28 @@ nav[aria-label="Populära jobbsökningar"] a{display:inline-flex;align-items:cen
 @media(max-width:650px){#results .job-card-controls,#saved .job-card-controls{gap:5px}.jd-card-open{min-height:44px}.jd-detail-panel p{font-size:16px}.jd-detail-actions .jd-secondary{min-width:0;white-space:normal}.jd-job-fact dd{font-size:14px}}
 }
 
+</style><style id="jd-milo-hero-grid-20261229">
+/* Teknik Milo Design: the photo, headline and search share one real grid. */
+@media screen and (min-width:861px){
+body:not(.jobbdax-subpage):not(.jobbdax-jobpage) .hero:has(>.jd-hero-photo){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:14px;row-gap:20px;align-items:center;padding-block:34px 24px}
+body:not(.jobbdax-subpage):not(.jobbdax-jobpage) .hero>.intro{grid-column:1;grid-row:1;min-width:0}
+body:not(.jobbdax-subpage):not(.jobbdax-jobpage) .hero>.intro h1{max-width:none;font-size:clamp(34px,3.8vw,48px);line-height:1.13}
+body:not(.jobbdax-subpage):not(.jobbdax-jobpage) .hero>.intro p:last-child{width:auto;max-width:54ch;margin:12px 0 0}
+body:not(.jobbdax-subpage):not(.jobbdax-jobpage) .hero>.jd-hero-photo{position:relative;grid-column:2;grid-row:1;top:auto;right:auto;width:100%;margin:0;z-index:auto;display:block}
+body:not(.jobbdax-subpage):not(.jobbdax-jobpage) .hero>.jd-hero-photo img{height:clamp(175px,17vw,224px)}
+body:not(.jobbdax-subpage):not(.jobbdax-jobpage) .hero>#search{grid-column:1/-1;grid-row:2;grid-template-columns:minmax(0,1fr) minmax(0,calc((100% - 14px)/2 - 149px)) 135px;column-gap:14px}
+body:not(.jobbdax-subpage):not(.jobbdax-jobpage) .hero>#search>label,body:not(.jobbdax-subpage):not(.jobbdax-jobpage) .hero>#search>.search-place{min-width:0}
+body:not(.jobbdax-subpage):not(.jobbdax-jobpage) .hero>#search>.primary{padding-inline:12px;width:100%;min-width:0}
+}
+@media screen and (max-width:860px){
+body:not(.jobbdax-subpage):not(.jobbdax-jobpage) .hero:has(>.jd-hero-photo){display:flex;flex-direction:column;gap:14px;align-items:stretch}
+body:not(.jobbdax-subpage):not(.jobbdax-jobpage) .hero>.intro{order:0}
+body:not(.jobbdax-subpage):not(.jobbdax-jobpage) .hero>.intro h1{max-width:none}
+body:not(.jobbdax-subpage):not(.jobbdax-jobpage) .hero>.intro p:last-child{width:auto;max-width:60ch;margin:10px 0 0}
+body:not(.jobbdax-subpage):not(.jobbdax-jobpage) .hero>#search{order:1}
+body:not(.jobbdax-subpage):not(.jobbdax-jobpage) .hero>.jd-hero-photo{display:block;position:relative;order:2;width:100%;top:auto;right:auto;z-index:auto;margin:0;opacity:1}
+body:not(.jobbdax-subpage):not(.jobbdax-jobpage) .hero>.jd-hero-photo img{height:clamp(144px,32vw,200px)}
+}
 </style><style id="jd-brand-detail-refinements-20261227">@media screen{
 #results .jd-job-card,#saved .jd-job-card{display:flex;flex-direction:column}
 #results .jd-job-card .jd-card-footer,#saved .jd-job-card .jd-card-footer{margin-top:auto;padding-top:11px}
